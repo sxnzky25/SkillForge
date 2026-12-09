@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}My Projects | SkillForge{% endblock %}
+{% block page_title %}My Projects{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <span class="section-kicker">Build and organize</span>
+      <h2 class="section-title">Your projects</h2>
+      <p class="section-description">Keep your personal and programming projects moving forward.</p>
+    </div>
+    <a class="btn btn-primary action-button" href="{% url 'projects:create' %}">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add project
+    </a>
+  </div>
+
+  <section class="content-panel filter-panel" aria-label="Search and filter projects">
+    <form method="get" class="filter-form">
+      <div class="search-field">
+        <label for="project-search">Search projects</label>
+        <input id="project-search" type="search" name="q" value="{{ search_query }}" placeholder="Name, description, or technology">
+      </div>
+      <div>
+        <label for="project-category">Category</label>
+        <select id="project-category" name="category">
+          <option value="">All categories</option>
+          {% for value, label in categories %}
+            <option value="{{ value }}"{% if selected_category == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="project-status">Status</label>
+        <select id="project-status" name="status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="project-priority">Priority</label>
+        <select id="project-priority" name="priority">
+          <option value="">All priorities</option>
+          {% for value, label in priorities %}
+            <option value="{{ value }}"{% if selected_priority == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="project-sort">Sort by</label>
+        <select id="project-sort" name="sort">
+          {% for value, label in sort_options %}
+            <option value="{{ value }}"{% if selected_sort == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-light" href="{% url 'projects:list' %}">Clear</a>
+      </div>
+    </form>
+  </section>
+
+  <div class="list-summary">
+    <span>{{ page_obj.paginator.count }} project{{ page_obj.paginator.count|pluralize }}</span>
+    {% if search_query %}<span>Search: “{{ search_query }}”</span>{% endif %}
+  </div>
+
+  {% if projects %}
+    <section class="project-grid" aria-label="Projects">
+      {% for project in projects %}
+        <article class="project-card">
+          <div class="project-card-top">
+            <span class="category-chip">{{ project.get_category_display }}</span>
+            <span class="priority-chip priority-{{ project.priority }}">{{ project.get_priority_display }}</span>
+          </div>
+          <h3><a href="{% url 'projects:detail' project.pk %}">{{ project.name }}</a></h3>
+          <p class="project-description">{{ project.description|default:"No description added yet."|truncatechars:130 }}</p>
+          {% if project.tech_stack %}<p class="tech-stack"><i class="bi bi-code-slash" aria-hidden="true"></i> {{ project.tech_stack }}</p>{% endif %}
+          <div class="project-progress-heading">
+            <span>{{ project.get_status_display }}</span>
+            <span>{{ project.progress }}%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="{{ project.name }} progress" aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100">
+            <span class="progress-fill" style="width: {{ project.progress }}%"></span>
+          </div>
+          <div class="project-card-footer">
+            <span>{% if project.due_date %}Due {{ project.due_date|date:"M j, Y" }}{% else %}Updated {{ project.updated_at|date:"M j, Y" }}{% endif %}</span>
+            <div class="project-actions">
+              <a href="{% url 'projects:update' project.pk %}" aria-label="Edit {{ project.name }}" title="Edit project"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+              <a class="danger-action" href="{% url 'projects:delete' project.pk %}" aria-label="Delete {{ project.name }}" title="Delete project"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="content-panel empty-projects">
+      {% if search_query or selected_category or selected_status or selected_priority %}
+        <span class="empty-project-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <h2>No matching projects</h2>
+        <p>Try changing your search or filters to find a project.</p>
+        <a class="btn btn-light" href="{% url 'projects:list' %}">Clear filters</a>
+      {% else %}
+        <span class="empty-project-icon"><i class="bi bi-kanban" aria-hidden="true"></i></span>
+        <h2>Your project space is ready</h2>
+        <p>Add your first project to start tracking status, progress, and deadlines.</p>
+        <a class="btn btn-primary" href="{% url 'projects:create' %}">Add your first project</a>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if is_paginated %}
+    <nav class="pagination-nav" aria-label="Project pages">
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div>
+        {% if page_obj.has_previous %}<a class="btn btn-light" href="?{{ previous_query }}">Previous</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-light" href="?{{ next_query }}">Next</a>{% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% endblock %}

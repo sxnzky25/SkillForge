@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile | SkillForge{% endblock %}
+{% block page_title %}Edit profile{% endblock %}
+
+{% block content %}
+  <div class="form-page">
+    <div class="page-intro-row">
+      <div>
+        <span class="section-kicker">Account details</span>
+        <h2 class="section-title">Edit your profile</h2>
+        <p class="section-description">Keep your personal details and learning bio up to date.</p>
+      </div>
+    </div>
+    <section class="content-panel">
+      <form method="post" class="app-form profile-form">
+        {% csrf_token %}
+        <h3 class="form-section-title">Personal details</h3>
+        {{ account_form.as_p }}
+        <h3 class="form-section-title">Biography</h3>
+        {{ profile_form.as_p }}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save changes</button>
+          <a class="btn btn-light" href="{% url 'accounts:profile' %}">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ resource.title }} | SkillForge{% endblock %}
+{% block page_title %}Delete learning resource{% endblock %}
+
+{% block content %}
+  <section class="content-panel confirm-panel">
+    <span class="confirm-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+    <span class="section-kicker">Please confirm</span>
+    <h2>Delete “{{ resource.title }}”?</h2>
+    <p>This will permanently remove this resource from your SkillForge library. This action cannot be undone.</p>
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete resource</button>
+      <a class="btn btn-light" href="{% url 'resources:detail' resource.pk %}">Keep resource</a>
+    </form>
+  </section>
+{% endblock %}

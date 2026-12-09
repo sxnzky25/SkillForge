@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Resources | SkillForge{% endblock %}
+{% block page_title %}Learning Resources{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <span class="section-kicker">Save useful material</span>
+      <h2 class="section-title">Your learning resources</h2>
+      <p class="section-description">Keep courses, documentation, articles, and tutorials organized.</p>
+    </div>
+    <a class="btn btn-primary action-button" href="{% url 'resources:create' %}">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add resource
+    </a>
+  </div>
+
+  <section class="content-panel filter-panel" aria-label="Search and filter learning resources">
+    <form method="get" class="filter-form">
+      <div class="search-field">
+        <label for="resource-search">Search resources</label>
+        <input id="resource-search" type="search" name="q" value="{{ search_query }}" placeholder="Title, topic, or description">
+      </div>
+      <div>
+        <label for="resource-type">Type</label>
+        <select id="resource-type" name="type">
+          <option value="">All types</option>
+          {% for value, label in resource_types %}
+            <option value="{{ value }}"{% if selected_type == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="resource-category">Category</label>
+        <select id="resource-category" name="category">
+          <option value="">All categories</option>
+          {% for category in resource_categories %}
+            <option value="{{ category }}"{% if selected_category == category %} selected{% endif %}>{{ category }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="resource-status">Status</label>
+        <select id="resource-status" name="status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="resource-sort">Sort by</label>
+        <select id="resource-sort" name="sort">
+          {% for value, label in sort_options %}
+            <option value="{{ value }}"{% if selected_sort == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-light" href="{% url 'resources:list' %}">Clear</a>
+      </div>
+    </form>
+  </section>
+
+  <div class="list-summary">
+    <span>{{ page_obj.paginator.count }} resource{{ page_obj.paginator.count|pluralize }}</span>
+    {% if search_query %}<span>Search: “{{ search_query }}”</span>{% endif %}
+  </div>
+
+  {% if resources %}
+    <section class="project-grid resource-grid" aria-label="Learning resources">
+      {% for resource in resources %}
+        <article class="project-card resource-card">
+          <div class="project-card-top">
+            <span class="category-chip">{{ resource.get_resource_type_display }}</span>
+            <span class="resource-status status-{{ resource.status }}">{{ resource.get_status_display }}</span>
+          </div>
+          <h3><a href="{% url 'resources:detail' resource.pk %}">{{ resource.title }}</a></h3>
+          <p class="project-description">{{ resource.description|default:"No description added yet."|truncatechars:130 }}</p>
+          {% if resource.category %}<p class="resource-topic"><i class="bi bi-bookmark" aria-hidden="true"></i> {{ resource.category }}</p>{% endif %}
+          <div class="resource-card-footer">
+            <span>Added {{ resource.date_added|date:"M j, Y" }}</span>
+            <div class="resource-actions">
+              <a class="resource-open-link" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">
+                Open <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              </a>
+              <a href="{% url 'resources:update' resource.pk %}" aria-label="Edit {{ resource.title }}" title="Edit resource"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+              <a class="danger-action" href="{% url 'resources:delete' resource.pk %}" aria-label="Delete {{ resource.title }}" title="Delete resource"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="content-panel empty-projects">
+      {% if search_query or selected_type or selected_category or selected_status %}
+        <span class="empty-project-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <h2>No matching resources</h2>
+        <p>Try changing your search or filters to find a resource.</p>
+        <a class="btn btn-light" href="{% url 'resources:list' %}">Clear filters</a>
+      {% else %}
+        <span class="empty-project-icon"><i class="bi bi-book" aria-hidden="true"></i></span>
+        <h2>Build your learning library</h2>
+        <p>Save a course, reference, or tutorial so it is easy to find later.</p>
+        <a class="btn btn-primary" href="{% url 'resources:create' %}">Add your first resource</a>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if is_paginated %}
+    <nav class="pagination-nav" aria-label="Resource pages">
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div>
+        {% if page_obj.has_previous %}<a class="btn btn-light" href="?{{ previous_query }}">Previous</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-light" href="?{{ next_query }}">Next</a>{% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% endblock %}

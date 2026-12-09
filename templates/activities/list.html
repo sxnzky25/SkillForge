@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{% if history_mode %}Learning History{% else %}Learning Activities{% endif %} | SkillForge{% endblock %}
+{% block page_title %}{{ page_heading|default:"Learning Activities" }}{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <span class="section-kicker">Make learning visible</span>
+      <h2 class="section-title">{% if history_mode %}Learning history{% else %}Learning activities{% endif %}</h2>
+      <p class="section-description">Record study sessions and see how your learning time adds up.</p>
+    </div>
+    <div class="intro-actions">
+      {% if history_mode %}
+        <a class="btn btn-light" href="{% url 'activities:list' %}">All activities</a>
+      {% else %}
+        <a class="btn btn-light" href="{% url 'activities:history' %}">Learning history</a>
+      {% endif %}
+      <a class="btn btn-primary action-button" href="{% url 'activities:create' %}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Record activity
+      </a>
+    </div>
+  </div>
+
+  <section class="content-panel filter-panel" aria-label="Search and filter learning activities">
+    <form method="get" class="filter-form activity-filter-form">
+      <div class="search-field">
+        <label for="activity-search">Search activities</label>
+        <input id="activity-search" type="search" name="q" value="{{ search_query }}" placeholder="Title, description, or notes">
+      </div>
+      <div>
+        <label for="activity-date-from">From</label>
+        <input id="activity-date-from" type="date" name="date_from" value="{{ date_from }}">
+      </div>
+      <div>
+        <label for="activity-date-to">To</label>
+        <input id="activity-date-to" type="date" name="date_to" value="{{ date_to }}">
+      </div>
+      <div>
+        <label for="activity-skill">Skill</label>
+        <select id="activity-skill" name="skill">
+          <option value="">All skills</option>
+          {% for skill in skills %}
+            <option value="{{ skill.pk }}"{% if selected_skill == skill.pk|stringformat:"s" %} selected{% endif %}>{{ skill.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="activity-project">Project</label>
+        <select id="activity-project" name="project">
+          <option value="">All projects</option>
+          {% for project in projects %}
+            <option value="{{ project.pk }}"{% if selected_project == project.pk|stringformat:"s" %} selected{% endif %}>{{ project.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="activity-sort">Sort by</label>
+        <select id="activity-sort" name="sort">
+          {% for value, label in sort_options %}
+            <option value="{{ value }}"{% if selected_sort == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-light" href="{% if history_mode %}{% url 'activities:history' %}{% else %}{% url 'activities:list' %}{% endif %}">Clear</a>
+      </div>
+    </form>
+    {% if filter_error %}<p class="filter-error" role="alert">{{ filter_error }}</p>{% endif %}
+  </section>
+
+  <div class="list-summary">
+    <span>{{ result_count }} activit{{ result_count|pluralize:"y,ies" }}</span>
+    <span>{{ filtered_minutes }} min · {{ filtered_hours }} hours total</span>
+  </div>
+
+  {% if activities %}
+    <section class="activity-list" aria-label="Learning activities">
+      {% for activity in activities %}
+        <article class="content-panel activity-card">
+          <span class="activity-date-badge">
+            <strong>{{ activity.activity_date|date:"d" }}</strong>
+            <span>{{ activity.activity_date|date:"M" }}</span>
+          </span>
+          <div class="activity-content">
+            <h3><a href="{% url 'activities:detail' activity.pk %}">{{ activity.title }}</a></h3>
+            <p>{{ activity.description|default:"No description added."|truncatechars:140 }}</p>
+            <div class="activity-tags">
+              {% if activity.related_skill %}<span><i class="bi bi-code-slash" aria-hidden="true"></i> <a href="{% url 'skills:detail' activity.related_skill.pk %}">{{ activity.related_skill.name }}</a></span>{% endif %}
+              {% if activity.related_project %}<span><i class="bi bi-kanban" aria-hidden="true"></i> <a href="{% url 'projects:detail' activity.related_project.pk %}">{{ activity.related_project.name }}</a></span>{% endif %}
+            </div>
+          </div>
+          <div class="activity-side">
+            <strong>{{ activity.duration_minutes }} min</strong>
+            <div class="project-actions">
+              <a href="{% url 'activities:update' activity.pk %}" aria-label="Edit {{ activity.title }}" title="Edit activity"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+              <a class="danger-action" href="{% url 'activities:delete' activity.pk %}" aria-label="Delete {{ activity.title }}" title="Delete activity"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="content-panel empty-projects">
+      {% if search_query or date_from or date_to or selected_skill or selected_project %}
+        <span class="empty-project-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <h2>No matching activities</h2>
+        <p>Try changing the dates or filters to find a learning session.</p>
+        <a class="btn btn-light" href="{% if history_mode %}{% url 'activities:history' %}{% else %}{% url 'activities:list' %}{% endif %}">Clear filters</a>
+      {% else %}
+        <span class="empty-project-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+        <h2>Start your learning log</h2>
+        <p>Record a study session to build a history of your learning time.</p>
+        <a class="btn btn-primary" href="{% url 'activities:create' %}">Record your first activity</a>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if is_paginated %}
+    <nav class="pagination-nav" aria-label="Activity pages">
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div>
+        {% if page_obj.has_previous %}<a class="btn btn-light" href="?{{ previous_query }}">Previous</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-light" href="?{{ next_query }}">Next</a>{% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% endblock %}

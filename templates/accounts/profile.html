@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | SkillForge{% endblock %}
+{% block page_title %}Profile{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <span class="section-kicker">Your account</span>
+      <h2 class="section-title">Profile</h2>
+      <p class="section-description">Manage how your account appears in your SkillForge workspace.</p>
+    </div>
+    <a class="btn btn-primary action-button" href="{% url 'accounts:edit_profile' %}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit profile</a>
+  </div>
+  <div class="detail-grid">
+    <section class="content-panel detail-main">
+      <div class="profile-hero">
+        <span class="profile-avatar">{{ user.first_name|default:user.username|first|upper }}</span>
+        <div>
+          <h2>{{ user.get_full_name|default:user.username }}</h2>
+          <p>@{{ user.username }}</p>
+        </div>
+      </div>
+      <div class="detail-section">
+        <span class="section-kicker">Biography</span>
+        <p class="detail-description">{{ profile.biography|default:"Add a short biography to describe your learning goals."|linebreaksbr }}</p>
+      </div>
+    </section>
+    <aside class="content-panel detail-sidebar">
+      <span class="section-kicker">Account information</span>
+      <dl class="detail-facts">
+        <div><dt>Email</dt><dd>{{ user.email|default:"Not set" }}</dd></div>
+        <div><dt>Member since</dt><dd>{{ user.date_joined|date:"M j, Y" }}</dd></div>
+        <div><dt>Profile updated</dt><dd>{{ profile.updated_at|date:"M j, Y" }}</dd></div>
+      </dl>
+      <div class="project-links">
+        <a href="{% url 'accounts:change_password' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Change password</a>
+        <a href="{% url 'accounts:settings' %}"><i class="bi bi-gear" aria-hidden="true"></i> Account settings</a>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }} | SkillForge{% endblock %}
+{% block page_title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+  <div class="form-page">
+    <div class="page-intro-row">
+      <div>
+        <span class="section-kicker">Resource details</span>
+        <h2 class="section-title">{{ form_title }}</h2>
+        <p class="section-description">Save a validated URL and track how you are using this resource.</p>
+      </div>
+    </div>
+    <section class="content-panel">
+      <form method="post" class="app-form project-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save resource</button>
+          <a class="btn btn-light" href="{% url 'resources:list' %}">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

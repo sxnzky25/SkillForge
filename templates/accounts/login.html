@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in | SkillForge{% endblock %}
+
+{% block auth_content %}
+  <span class="auth-kicker">Welcome back</span>
+  <h1 class="auth-title">Sign in to SkillForge</h1>
+  <p class="auth-description">Pick up where you left off and keep your progress moving.</p>
+  <form method="post" class="app-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary w-100" type="submit">Sign in</button>
+  </form>
+  <p class="auth-switch">New to SkillForge? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+{% endblock %}

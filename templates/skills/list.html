@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}My Skills | SkillForge{% endblock %}
+{% block page_title %}My Skills{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <span class="section-kicker">Grow your capabilities</span>
+      <h2 class="section-title">Your skills</h2>
+      <p class="section-description">Track what you know and what you are learning next.</p>
+    </div>
+    <a class="btn btn-primary action-button" href="{% url 'skills:create' %}">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add skill
+    </a>
+  </div>
+
+  <section class="content-panel filter-panel" aria-label="Search and filter skills">
+    <form method="get" class="filter-form skill-filter-form">
+      <div class="search-field">
+        <label for="skill-search">Search skills</label>
+        <input id="skill-search" type="search" name="q" value="{{ search_query }}" placeholder="Name, description, or notes">
+      </div>
+      <div>
+        <label for="skill-category">Category</label>
+        <select id="skill-category" name="category">
+          <option value="">All categories</option>
+          {% for value, label in categories %}
+            <option value="{{ value }}"{% if selected_category == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="skill-proficiency">Proficiency</label>
+        <select id="skill-proficiency" name="proficiency">
+          <option value="">All levels</option>
+          {% for value, label in proficiency_levels %}
+            <option value="{{ value }}"{% if selected_proficiency == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="skill-sort">Sort by</label>
+        <select id="skill-sort" name="sort">
+          {% for value, label in sort_options %}
+            <option value="{{ value }}"{% if selected_sort == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-light" href="{% url 'skills:list' %}">Clear</a>
+      </div>
+    </form>
+  </section>
+
+  <div class="list-summary">
+    <span>{{ page_obj.paginator.count }} skill{{ page_obj.paginator.count|pluralize }}</span>
+    {% if search_query %}<span>Search: “{{ search_query }}”</span>{% endif %}
+  </div>
+
+  {% if skills %}
+    <section class="project-grid skill-grid" aria-label="Tracked skills">
+      {% for skill in skills %}
+        <article class="project-card skill-card">
+          <div class="project-card-top">
+            <span class="category-chip">{{ skill.get_category_display }}</span>
+            <span class="proficiency-chip proficiency-{{ skill.proficiency }}">{{ skill.get_proficiency_display }}</span>
+          </div>
+          <h3><a href="{% url 'skills:detail' skill.pk %}">{{ skill.name }}</a></h3>
+          <p class="project-description">{{ skill.description|default:"Add a description to capture what you are learning."|truncatechars:130 }}</p>
+          <div class="project-progress-heading">
+            <span>Learning progress</span>
+            <span>{{ skill.progress }}%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="{{ skill.name }} progress" aria-valuenow="{{ skill.progress }}" aria-valuemin="0" aria-valuemax="100">
+            <span class="progress-fill skill-progress-fill" style="width: {{ skill.progress }}%"></span>
+          </div>
+          <div class="skill-card-meta">
+            {% if skill.related_project %}
+              <span>Project <a href="{% url 'projects:detail' skill.related_project.pk %}">{{ skill.related_project.name }}</a></span>
+            {% elif skill.last_practiced %}
+              <span>Practiced {{ skill.last_practiced|date:"M j, Y" }}</span>
+            {% else %}
+              <span>Updated {{ skill.updated_at|date:"M j, Y" }}</span>
+            {% endif %}
+            <div class="project-actions">
+              <a href="{% url 'skills:update' skill.pk %}" aria-label="Edit {{ skill.name }}" title="Edit skill"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+              <a class="danger-action" href="{% url 'skills:delete' skill.pk %}" aria-label="Delete {{ skill.name }}" title="Delete skill"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="content-panel empty-projects">
+      {% if search_query or selected_category or selected_proficiency %}
+        <span class="empty-project-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <h2>No matching skills</h2>
+        <p>Try changing your search or filters to find a skill.</p>
+        <a class="btn btn-light" href="{% url 'skills:list' %}">Clear filters</a>
+      {% else %}
+        <span class="empty-project-icon"><i class="bi bi-code-slash" aria-hidden="true"></i></span>
+        <h2>Start your skills map</h2>
+        <p>Add the technologies you know or are practicing to track your growth.</p>
+        <a class="btn btn-primary" href="{% url 'skills:create' %}">Add your first skill</a>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if is_paginated %}
+    <nav class="pagination-nav" aria-label="Skill pages">
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div>
+        {% if page_obj.has_previous %}<a class="btn btn-light" href="?{{ previous_query }}">Previous</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-light" href="?{{ next_query }}">Next</a>{% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% endblock %}

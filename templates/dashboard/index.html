@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | SkillForge{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+  <section class="welcome-panel">
+    <div>
+      <span class="section-kicker">Your learning workspace</span>
+      <h2>Welcome, {{ request.user.first_name|default:request.user.username }}</h2>
+      <p>Here is a snapshot of your projects, skills, and learning progress.</p>
+    </div>
+    <span class="welcome-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+  </section>
+
+  <section class="stats-grid" aria-label="Your SkillForge totals">
+    <article class="stat-card">
+      <span class="stat-icon stat-icon-blue"><i class="bi bi-kanban" aria-hidden="true"></i></span>
+      <span class="stat-label">Total projects</span>
+      <strong class="stat-value">{{ project_total }}</strong>
+      <span class="stat-caption">{{ project_average_progress }}% average progress</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon stat-icon-purple"><i class="bi bi-code-slash" aria-hidden="true"></i></span>
+      <span class="stat-label">Skills tracked</span>
+      <strong class="stat-value">{{ skill_total }}</strong>
+      <span class="stat-caption">Across {{ skill_categories|length }} categories</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon stat-icon-green"><i class="bi bi-book" aria-hidden="true"></i></span>
+      <span class="stat-label">Learning resources</span>
+      <strong class="stat-value">{{ resource_total }}</strong>
+      <span class="stat-caption">{{ resource_completed }} completed · {{ resource_learning }} in progress</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon stat-icon-orange"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+      <span class="stat-label">Learning hours</span>
+      <strong class="stat-value">{{ learning_hours }}</strong>
+      <span class="stat-caption">{{ weekly_learning_minutes }} minutes this week</span>
+    </article>
+  </section>
+
+  <section class="chart-grid" aria-label="Progress charts">
+    <article class="content-panel chart-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">Projects</span>
+          <h2>Project status</h2>
+        </div>
+        <span class="panel-total">{{ project_total }} total</span>
+      </div>
+      {% if project_total %}
+        <div class="chart-wrap"><canvas class="chart-canvas" id="project-status-chart" aria-label="Project status distribution"></canvas></div>
+      {% else %}
+        <p class="empty-state">Add a project to see your status breakdown here.</p>
+      {% endif %}
+      <div class="status-summary">
+        <span><i class="status-dot dot-blue"></i>{{ project_in_progress }} in progress</span>
+        <span><i class="status-dot dot-green"></i>{{ project_completed }} completed</span>
+        <span><i class="status-dot dot-muted"></i>{{ project_not_started }} not started</span>
+        <span><i class="status-dot dot-orange"></i>{{ project_on_hold }} on hold</span>
+      </div>
+    </article>
+
+    <article class="content-panel chart-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">Skills</span>
+          <h2>Skills by category</h2>
+        </div>
+        <span class="panel-total">{{ skill_total }} tracked</span>
+      </div>
+      {% if skill_total %}
+        <div class="chart-wrap"><canvas class="chart-canvas" id="skill-category-chart" aria-label="Skills grouped by category"></canvas></div>
+      {% else %}
+        <p class="empty-state">Track a skill to see your learning areas take shape.</p>
+      {% endif %}
+    </article>
+
+    <article class="content-panel chart-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">Development</span>
+          <h2>Proficiency levels</h2>
+        </div>
+      </div>
+      {% if skill_total %}
+        <div class="chart-wrap"><canvas class="chart-canvas" id="skill-proficiency-chart" aria-label="Skills grouped by proficiency level"></canvas></div>
+      {% else %}
+        <p class="empty-state">Your tracked proficiency levels will appear here.</p>
+      {% endif %}
+    </article>
+
+    <article class="content-panel chart-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">Learning activity</span>
+          <h2>Hours by week</h2>
+        </div>
+        <span class="panel-total">{{ monthly_learning_minutes }} min this month</span>
+      </div>
+      {% if activity_total %}
+        <div class="chart-wrap"><canvas class="chart-canvas" id="learning-hours-chart" aria-label="Learning hours by week"></canvas></div>
+      {% else %}
+        <p class="empty-state">Record a learning activity to see your weekly progress.</p>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="content-panel list-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">Recently updated</span>
+          <h2>Projects</h2>
+        </div>
+        <span class="panel-total">{{ project_average_progress }}% average progress</span>
+      </div>
+      {% if recent_projects %}
+        <div class="summary-list">
+          {% for project in recent_projects %}
+            <div class="summary-row">
+              <div class="summary-main">
+                <strong><a href="{% url 'projects:detail' project.pk %}">{{ project.name }}</a></strong>
+                <span>{{ project.get_status_display }} · {{ project.get_priority_display }} priority</span>
+              </div>
+              <div class="summary-progress">
+                <span>{{ project.progress }}%</span>
+                <div class="progress-track" role="progressbar" aria-label="{{ project.name }} progress" aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100">
+                  <span class="progress-fill" style="width: {{ project.progress }}%"></span>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">No projects yet. Your project updates will appear here.</p>
+      {% endif %}
+    </article>
+
+    <article class="content-panel list-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">Recently practiced</span>
+          <h2>Skills</h2>
+        </div>
+        <span class="panel-total">{{ skill_total }} total</span>
+      </div>
+      {% if recent_skills %}
+        <div class="summary-list">
+          {% for skill in recent_skills %}
+            <div class="summary-row">
+              <div class="summary-main">
+                <strong><a href="{% url 'skills:detail' skill.pk %}">{{ skill.name }}</a></strong>
+                <span>{{ skill.get_category_display }} · {{ skill.get_proficiency_display }}</span>
+              </div>
+              <span class="skill-progress">{{ skill.progress }}%</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">No skills tracked yet. Add a skill to start building your overview.</p>
+      {% endif %}
+    </article>
+
+    <article class="content-panel list-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">Saved for later</span>
+          <h2>Learning resources</h2>
+        </div>
+        <span class="panel-total">{{ resource_saved }} saved</span>
+      </div>
+      {% if recent_resources %}
+        <div class="summary-list">
+          {% for resource in recent_resources %}
+            <div class="summary-row">
+              <div class="summary-main">
+                <strong><a href="{% url 'resources:detail' resource.pk %}">{{ resource.title }}</a></strong>
+                <span>{{ resource.get_resource_type_display }} · {{ resource.get_status_display }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">Your saved learning materials will show up here.</p>
+      {% endif %}
+    </article>
+
+    <article class="content-panel list-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-kicker">Learning history</span>
+          <h2>Recent activities</h2>
+        </div>
+        <span class="panel-total">{{ activity_total }} sessions</span>
+      </div>
+      {% if recent_activities %}
+        <div class="summary-list">
+          {% for activity in recent_activities %}
+            <div class="summary-row">
+              <div class="summary-main">
+                <strong><a href="{% url 'activities:detail' activity.pk %}">{{ activity.title }}</a></strong>
+                <span>{{ activity.activity_date|date:"M j, Y" }}{% if activity.related_skill %} · {{ activity.related_skill.name }}{% elif activity.related_project %} · {{ activity.related_project.name }}{% endif %}</span>
+              </div>
+              <span class="duration-value">{{ activity.duration_minutes }} min</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">Your study sessions will appear here once you log an activity.</p>
+      {% endif %}
+    </article>
+  </section>
+  {{ chart_data|json_script:"dashboard-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="{% static 'js/dashboard.js' %}" defer></script>
+{% endblock %}

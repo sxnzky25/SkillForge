@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} | SkillForge{% endblock %}
+{% block page_title %}Project details{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <a class="back-link" href="{% url 'projects:list' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> All projects</a>
+      <h2 class="section-title detail-title">{{ project.name }}</h2>
+      <p class="section-description">{{ project.get_category_display }} · {{ project.get_status_display }}</p>
+    </div>
+    <div class="intro-actions">
+      <a class="btn btn-light" href="{% url 'projects:update' project.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</a>
+      <a class="btn btn-outline-danger" href="{% url 'projects:delete' project.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i> Delete</a>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <section class="content-panel detail-main">
+      <div class="detail-section">
+        <span class="section-kicker">Overview</span>
+        <p class="detail-description">{{ project.description|default:"No description added yet."|linebreaksbr }}</p>
+      </div>
+      <div class="detail-section">
+        <div class="detail-label-row">
+          <span class="section-kicker">Progress</span>
+          <strong>{{ project.progress }}%</strong>
+        </div>
+        <div class="progress-track progress-track-large" role="progressbar" aria-label="Project progress" aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100">
+          <span class="progress-fill" style="width: {{ project.progress }}%"></span>
+        </div>
+      </div>
+      {% if project.notes %}
+        <div class="detail-section">
+          <span class="section-kicker">Notes</span>
+          <p class="detail-description">{{ project.notes|linebreaksbr }}</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <aside class="content-panel detail-sidebar">
+      <span class="section-kicker">Project information</span>
+      <dl class="detail-facts">
+        <div><dt>Priority</dt><dd><span class="priority-chip priority-{{ project.priority }}">{{ project.get_priority_display }}</span></dd></div>
+        <div><dt>Technology stack</dt><dd>{{ project.tech_stack|default:"Not specified" }}</dd></div>
+        <div><dt>Start date</dt><dd>{{ project.start_date|date:"M j, Y"|default:"Not set" }}</dd></div>
+        <div><dt>Due date</dt><dd>{{ project.due_date|date:"M j, Y"|default:"Not set" }}</dd></div>
+        {% if project.completion_date %}<div><dt>Completed</dt><dd>{{ project.completion_date|date:"M j, Y" }}</dd></div>{% endif %}
+        <div><dt>Last updated</dt><dd>{{ project.updated_at|date:"M j, Y" }}</dd></div>
+      </dl>
+      {% if project.github_url or project.demo_url %}
+        <div class="project-links">
+          {% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-github" aria-hidden="true"></i> GitHub repository</a>{% endif %}
+          {% if project.demo_url %}<a href="{{ project.demo_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Live demo</a>{% endif %}
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}

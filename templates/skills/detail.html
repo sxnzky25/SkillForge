@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ skill.name }} | SkillForge{% endblock %}
+{% block page_title %}Skill details{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <a class="back-link" href="{% url 'skills:list' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> All skills</a>
+      <h2 class="section-title detail-title">{{ skill.name }}</h2>
+      <p class="section-description">{{ skill.get_category_display }} · {{ skill.get_proficiency_display }}</p>
+    </div>
+    <div class="intro-actions">
+      <a class="btn btn-light" href="{% url 'skills:update' skill.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit</a>
+      <a class="btn btn-outline-danger" href="{% url 'skills:delete' skill.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i> Delete</a>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <section class="content-panel detail-main">
+      <div class="detail-section">
+        <div class="detail-label-row">
+          <span class="section-kicker">Learning progress</span>
+          <strong>{{ skill.progress }}%</strong>
+        </div>
+        <div class="progress-track progress-track-large" role="progressbar" aria-label="Skill progress" aria-valuenow="{{ skill.progress }}" aria-valuemin="0" aria-valuemax="100">
+          <span class="progress-fill skill-progress-fill" style="width: {{ skill.progress }}%"></span>
+        </div>
+      </div>
+      <div class="detail-section">
+        <span class="section-kicker">About this skill</span>
+        <p class="detail-description">{{ skill.description|default:"No description added yet."|linebreaksbr }}</p>
+      </div>
+      {% if skill.notes %}
+        <div class="detail-section">
+          <span class="section-kicker">Notes</span>
+          <p class="detail-description">{{ skill.notes|linebreaksbr }}</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <aside class="content-panel detail-sidebar">
+      <span class="section-kicker">Skill information</span>
+      <dl class="detail-facts">
+        <div><dt>Category</dt><dd>{{ skill.get_category_display }}</dd></div>
+        <div><dt>Proficiency</dt><dd><span class="proficiency-chip proficiency-{{ skill.proficiency }}">{{ skill.get_proficiency_display }}</span></dd></div>
+        <div><dt>Started</dt><dd>{{ skill.date_started|date:"M j, Y"|default:"Not set" }}</dd></div>
+        <div><dt>Last practiced</dt><dd>{{ skill.last_practiced|date:"M j, Y"|default:"Not recorded" }}</dd></div>
+        <div><dt>Related project</dt><dd>{% if skill.related_project %}<a href="{% url 'projects:detail' skill.related_project.pk %}">{{ skill.related_project.name }}</a>{% else %}None{% endif %}</dd></div>
+        <div><dt>Last updated</dt><dd>{{ skill.updated_at|date:"M j, Y" }}</dd></div>
+      </dl>
+    </aside>
+  </div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | SkillForge{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <span class="section-kicker">Workspace preferences</span>
+      <h2 class="section-title">Account settings</h2>
+      <p class="section-description">Manage the security and account links for your SkillForge workspace.</p>
+    </div>
+  </div>
+  <section class="settings-grid">
+    <a class="content-panel settings-card" href="{% url 'accounts:edit_profile' %}">
+      <span class="settings-icon"><i class="bi bi-person" aria-hidden="true"></i></span>
+      <span><strong>Profile details</strong><small>Update your name, email, and biography.</small></span>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </a>
+    <a class="content-panel settings-card" href="{% url 'accounts:change_password' %}">
+      <span class="settings-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+      <span><strong>Password and security</strong><small>Change your SkillForge password.</small></span>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </a>
+  </section>
+{% endblock %}

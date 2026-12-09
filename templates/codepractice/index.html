@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Code Practice | SkillForge{% endblock %}
+{% block page_title %}Code Practice{% endblock %}
+
+{% block content %}
+  <div class="page-intro-row">
+    <div>
+      <span class="section-kicker">Practice by comparing</span>
+      <h2 class="section-title">Code practice</h2>
+      <p class="section-description">Read a prompt and write your answer in Python, JavaScript, or C++.</p>
+    </div>
+  </div>
+
+  {% if empty_problem_list %}
+    <section class="content-panel empty-projects">
+      <span class="empty-project-icon"><i class="bi bi-braces" aria-hidden="true"></i></span>
+      <h2>No practice problems yet</h2>
+      <p>Practice prompts can be added from the SkillForge admin area.</p>
+    </section>
+  {% else %}
+    <form method="get" class="practice-problem-picker">
+      <label for="practice-problem">Choose a language and problem</label>
+      <div class="practice-picker-controls">
+        <select id="practice-problem" name="problem">
+          {% for item in problems %}
+            <option value="{{ item.pk }}"{% if problem.pk == item.pk %} selected{% endif %}>{{ item.get_language_display }} · {{ item.title }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-light" type="submit">Load problem</button>
+      </div>
+    </form>
+
+    <div class="practice-layout">
+      <section class="content-panel practice-prompt">
+        <span class="section-kicker">{{ problem.get_language_display }} practice</span>
+        <h2>{{ problem.title }}</h2>
+        <div class="practice-instructions">{{ problem.instructions|linebreaksbr }}</div>
+        <div class="practice-note">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          <span>This page does not run code. Check Answer compares the text you enter with the saved answer.</span>
+        </div>
+      </section>
+
+      <section class="content-panel practice-editor-panel">
+        <form method="post" class="practice-form">
+          {% csrf_token %}
+          <input type="hidden" name="problem" value="{{ problem.pk }}">
+          <div class="editor-heading">
+            <label for="{{ form.code.id_for_label }}">Your {{ problem.get_language_display }} answer</label>
+            <span class="editor-language">{{ problem.get_language_display }}</span>
+          </div>
+          {{ form.code }}
+          {% if form.code.errors %}<div class="practice-form-errors" role="alert">{{ form.code.errors }}</div>{% endif %}
+          <p class="comparison-note" id="practice-comparison-note">Text comparison only—your code is never executed.</p>
+          <button class="btn btn-primary check-answer-button" type="submit">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i> Check Answer
+          </button>
+          {% if result == "correct" %}
+            <p class="answer-result answer-correct" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Correct!</p>
+          {% elif result == "try_again" %}
+            <p class="answer-result answer-try-again" role="status"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Try Again</p>
+          {% endif %}
+        </form>
+      </section>
+    </div>
+  {% endif %}
+{% endblock %}
